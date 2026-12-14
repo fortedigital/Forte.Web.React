@@ -9,13 +9,16 @@ internal class Component : IReactComponent
     public string ContainerId { get; }
     public string JsonContainerId { get; }
     public RenderingMode RenderingMode { get; }
+    public ContainerOptions? ContainerOptions { get; }
 
-    public Component(string path, object? props = null, RenderingMode renderingMode = RenderingMode.ClientAndServer)
+    public Component(string path, object? props = null, RenderingMode renderingMode = RenderingMode.ClientAndServer, 
+        ContainerOptions? container = null)
     {
         Path = path;
         Props = props;
         RenderingMode = renderingMode;
-        ContainerId = Guid.NewGuid().ToString("n").Substring(0, 8);
+        ContainerId = container?.Id ?? Guid.NewGuid().ToString("n").Substring(0, 8);
         JsonContainerId = ContainerId + "-json";
+        ContainerOptions = container;
     }
 }

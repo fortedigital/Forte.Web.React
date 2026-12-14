@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Forte.Web.React.Configuration;
@@ -17,8 +18,7 @@ public interface IReactService
 
     Task RenderAsync(TextWriter writer, string componentName, object? props = null, RenderOptions? options = null);
 
-    Task<string> RenderToStringAsync(string componentName, object? props = null,
-        RenderingMode renderingMode = RenderingMode.ClientAndServer, object? globalData = null);
+    Task<string> RenderToStringAsync(string componentName, object? props = null, RenderToStringOptions? options = null);
 }
 
 public class ReactService : IReactService
@@ -28,7 +28,10 @@ public class ReactService : IReactService
     private readonly INodeJSService _nodeJsService;
     private readonly ReactConfiguration _config;
     private readonly IJsonSerializationService _jsonService;
-
+    
+    private const string ContainerAttribute = "data-react-root";
+    private const string CloseContainerTag = "</div>";
+    
     private static readonly Dictionary<Type, string> MethodToNodeJsScriptName = new()
     {
         { typeof(HttpResponseMessage), "renderToPipeableStream.js" }, { typeof(string), "renderToString.js" }
@@ -106,19 +109,19 @@ public class ReactService : IReactService
         return result!;
     }
 
-
     public async Task<string> RenderToStringAsync(string componentName, object? props = null,
-        RenderingMode renderingMode = RenderingMode.ClientAndServer, object? globalData = null)
+        RenderToStringOptions? options = null)
     {
-        var component = new Component(componentName, props, renderingMode);
-        Components.Add(component);
+        options ??= new RenderToStringOptions();
+        var component = new Component(componentName, props, options.RenderingMode, options.ContainerOptions);
+        Register(component);
 
-        if (_config.IsServerSideDisabled || renderingMode == RenderingMode.Client)
+        if (_config.IsServerSideDisabled || component.RenderingMode == RenderingMode.Client)
         {
             return WrapRenderedStringComponent(string.Empty, component);
         }
 
-        var result = await InvokeRenderTo<string>(component, props, globalData).ConfigureAwait(false);
+        var result = await InvokeRenderTo<string>(component, props, options.GlobalData).ConfigureAwait(false);
 
         return WrapRenderedStringComponent(result, component);
     }
@@ -127,14 +130,14 @@ public class ReactService : IReactService
         RenderOptions? options = null)
     {
         options ??= new RenderOptions();
-        var component = new Component(componentName, props, options.RenderingMode);
-        Components.Add(component);
+        var component = new Component(componentName, props, options.RenderingMode, options.ContainerOptions);
+        Register(component);
 
-        await writer.WriteAsync($"<div id=\"{component.ContainerId}\">").ConfigureAwait(false);
+        await writer.WriteAsync(OpenContainerTag(component)).ConfigureAwait(false);
 
         if (_config.IsServerSideDisabled || component.RenderingMode == RenderingMode.Client)
         {
-            await writer.WriteAsync("</div>").ConfigureAwait(false);
+            await writer.WriteAsync(CloseContainerTag).ConfigureAwait(false);
             return;
         }
 
@@ -158,7 +161,7 @@ public class ReactService : IReactService
             await writer.WriteAsync(buffer, 0, numChars).ConfigureAwait(false);
         }
 
-        await writer.WriteAsync("</div>").ConfigureAwait(false);
+        await writer.WriteAsync(CloseContainerTag).ConfigureAwait(false);
     }
 
     public async Task<IReadOnlyCollection<string>> GetAvailableComponentNames()
@@ -204,8 +207,8 @@ public class ReactService : IReactService
         {
             throw new ArgumentNullException(nameof(renderedStringComponent));
         }
-
-        return $"<div id=\"{component.ContainerId}\">{renderedStringComponent}</div>";
+        
+        return $"{OpenContainerTag(component)}{renderedStringComponent}{CloseContainerTag}";
     }
 
     public string GetInitJavascript()
@@ -261,6 +264,25 @@ public class ReactService : IReactService
     private string GetIdentifierPrefix(Component component) => _config.UseIdentifierPrefix
         ? $", {{ identifierPrefix: '{component.ContainerId}' }}"
         : string.Empty;
+    
+    private void Register(Component component)
+    {
+        if (Components.Any(x => x.ContainerId == component.ContainerId))
+        {
+            throw new InvalidOperationException($"Duplicate container id '{component.ContainerId}'.");
+        }
+
+        Components.Add(component);
+    }
+
+    private static string OpenContainerTag(Component component)
+    {
+        var className = component.ContainerOptions?.ClassName != null 
+            ? $" class=\"{WebUtility.HtmlEncode(component.ContainerOptions.ClassName)}\"" 
+            : "";
+        
+        return $"<div id=\"{component.ContainerId}\"{className} {ContainerAttribute}=\"{WebUtility.HtmlEncode(component.Path)}\">";
+    }
 }
 
 public class RenderOptions
@@ -268,7 +290,7 @@ public class RenderOptions
     public RenderOptions() : this(RenderingMode.ClientAndServer, true)
     {
     }
-
+    
     public RenderOptions(bool serverOnly, bool enableStreaming = true) : this(
         serverOnly ? RenderingMode.Server : RenderingMode.ClientAndServer, enableStreaming)
     {
@@ -282,4 +304,5 @@ public class RenderOptions
 
     public RenderingMode RenderingMode { get; }
     public bool EnableStreaming { get; }
+    public ContainerOptions? ContainerOptions { get; init; }
 }

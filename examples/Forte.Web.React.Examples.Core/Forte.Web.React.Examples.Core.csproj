@@ -71,7 +71,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="Forte.Web.React" Version="1.0.0" />
+      <PackageReference Include="Forte.Web.React" Version="2.0.0" />
     </ItemGroup>
 
     <ItemGroup>
