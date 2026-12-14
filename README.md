@@ -61,11 +61,10 @@ To give client code possibility to decorate with custom behavior rendering to st
     }
 
     public Task<string> RenderToStringAsync(string componentName, object? props = null,
-        RenderingMode renderingMode = RenderingMode.ClientAndServer, object? globalData = null,
-        ContainerOptions? container = null)
+        RenderToStringOptions? options = null)
     {
       // decorator logic
-      return _reactService.RenderToStringAsync(componentName, props, renderingMode, globalData, container);
+      return _reactService.RenderToStringAsync(componentName, props, options);
     }
 
     public string GetInitJavascript()
@@ -75,3 +74,49 @@ To give client code possibility to decorate with custom behavior rendering to st
     }
   }
 ```
+
+#### Container element
+
+Every rendered component is wrapped in a container element with a `data-react-root` attribute holding the component name:
+
+```
+<div id="1a2b3c4d" data-react-root="MyComponent">...</div>
+```
+
+A custom container `id` and `class` can be set with `ContainerOptions`.
+
+When rendering an `IReactComponent`, the component carries its own `RenderingMode` and `ContainerOptions`. Set them where the component is created, so that each render gets its own id:
+
+```
+@await Html.ReactAsync(new ExampleComponent
+{
+    Props = Model.Props,
+    RenderingMode = RenderingMode.ClientAndServer,
+    ContainerOptions = new ContainerOptions(id: "my-component", className: "my-component-root"),
+}, globalData)
+```
+
+When rendering by component name, pass `RenderToStringOptions`:
+
+```
+@await Html.ReactAsync("MyComponent", props, new RenderToStringOptions
+{
+    GlobalData = globalData,
+    ContainerOptions = new ContainerOptions(id: "my-component", className: "my-component-root"),
+})
+```
+
+When streaming, set it on `RenderOptions`:
+
+```
+await reactService.RenderAsync(writer, "MyComponent", props, new RenderOptions(RenderingMode.ClientAndServer)
+{
+    ContainerOptions = new ContainerOptions(id: "my-component", className: "my-component-root"),
+});
+```
+
+The id may contain only `A-Z`, `a-z`, `0-9`, `_` and `-`. Rendering two components with the same container id in one request throws an `InvalidOperationException`.
+
+## Migrating from 1.x to 2.0
+
+See [CHANGELOG.md](CHANGELOG.md#200).

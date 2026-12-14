@@ -18,9 +18,7 @@ public interface IReactService
 
     Task RenderAsync(TextWriter writer, string componentName, object? props = null, RenderOptions? options = null);
 
-    Task<string> RenderToStringAsync(string componentName, object? props = null,
-        RenderingMode renderingMode = RenderingMode.ClientAndServer, object? globalData = null,
-        ContainerOptions? container = null);
+    Task<string> RenderToStringAsync(string componentName, object? props = null, RenderToStringOptions? options = null);
 }
 
 public class ReactService : IReactService
@@ -112,17 +110,18 @@ public class ReactService : IReactService
     }
 
     public async Task<string> RenderToStringAsync(string componentName, object? props = null,
-        RenderingMode renderingMode = RenderingMode.ClientAndServer, object? globalData = null, ContainerOptions? container = null)
+        RenderToStringOptions? options = null)
     {
-        var component = new Component(componentName, props, renderingMode, container);
+        options ??= new RenderToStringOptions();
+        var component = new Component(componentName, props, options.RenderingMode, options.ContainerOptions);
         Register(component);
 
-        if (_config.IsServerSideDisabled || renderingMode == RenderingMode.Client)
+        if (_config.IsServerSideDisabled || component.RenderingMode == RenderingMode.Client)
         {
             return WrapRenderedStringComponent(string.Empty, component);
         }
 
-        var result = await InvokeRenderTo<string>(component, props, globalData).ConfigureAwait(false);
+        var result = await InvokeRenderTo<string>(component, props, options.GlobalData).ConfigureAwait(false);
 
         return WrapRenderedStringComponent(result, component);
     }
@@ -292,19 +291,18 @@ public class RenderOptions
     {
     }
     
-    public RenderOptions(bool serverOnly, bool enableStreaming = true, ContainerOptions? container = null) : this(
-        serverOnly ? RenderingMode.Server : RenderingMode.ClientAndServer, enableStreaming, container)
+    public RenderOptions(bool serverOnly, bool enableStreaming = true) : this(
+        serverOnly ? RenderingMode.Server : RenderingMode.ClientAndServer, enableStreaming)
     {
     }
-    
-    public RenderOptions(RenderingMode renderingMode, bool enableStreaming = true, ContainerOptions? container = null)
+
+    public RenderOptions(RenderingMode renderingMode, bool enableStreaming = true)
     {
         RenderingMode = renderingMode;
         EnableStreaming = enableStreaming;
-        ContainerOptions = container;
     }
 
     public RenderingMode RenderingMode { get; }
     public bool EnableStreaming { get; }
-    public ContainerOptions? ContainerOptions { get; }
+    public ContainerOptions? ContainerOptions { get; init; }
 }

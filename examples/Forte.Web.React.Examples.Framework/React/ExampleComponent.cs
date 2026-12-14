@@ -11,5 +11,6 @@ namespace Forte.Web.React.Examples.Framework.React
         
         public RenderingMode RenderingMode { get; set; }
         public ExampleComponentProps Props { get; set; }
+        public ContainerOptions ContainerOptions { get; set; }
     }
 }

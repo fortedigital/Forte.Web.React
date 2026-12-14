@@ -9,4 +9,5 @@ public interface IReactComponent
 {
     string Path { get; }
     RenderingMode RenderingMode { get; }
+    ContainerOptions? ContainerOptions { get; }
 }
