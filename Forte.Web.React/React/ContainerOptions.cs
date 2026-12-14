@@ -12,14 +12,21 @@ public class ContainerOptions
     public ContainerOptions(string? id = null, string? className = null)
     {
         if (string.IsNullOrEmpty(id))
+        {
             id = null;
-        
+        }
+
         if (string.IsNullOrEmpty(className))
+        {
             className = null;
-        
+        }
+
         if (id != null && !ValidId.IsMatch(id))
-            throw new ArgumentException($"Invalid container id '{id}'. Allowed characters: A-Z, a-z, 0-9, '_' and '-'.", nameof(id));
-        
+        {
+            throw new ArgumentException($"Invalid container id '{id}'. Allowed characters: A-Z, a-z, 0-9, '_' and '-'.",
+                nameof(id));
+        }
+
         Id = id;
         ClassName = className;
     }
