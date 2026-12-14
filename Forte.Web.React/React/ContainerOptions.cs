@@ -6,28 +6,39 @@ namespace Forte.Web.React.React;
 public class ContainerOptions
 {
     private static readonly Regex ValidId = new("^[A-Za-z0-9_-]+$", RegexOptions.Compiled);
-    public string? Id { get; }
-    public string? ClassName { get; }
 
-    public ContainerOptions(string? id = null, string? className = null)
+    private string? _id;
+    private string? _className;
+
+    /// <summary>
+    /// Id of the container element. Null or empty means a generated id.
+    /// Allowed characters: A-Z, a-z, 0-9, '_' and '-'.
+    /// </summary>
+    public string? Id
     {
-        if (string.IsNullOrEmpty(id))
+        get => _id;
+        set
         {
-            id = null;
-        }
+            if (string.IsNullOrEmpty(value))
+            {
+                _id = null;
+                return;
+            }
 
-        if (string.IsNullOrEmpty(className))
-        {
-            className = null;
-        }
+            if (!ValidId.IsMatch(value))
+            {
+                throw new ArgumentException(
+                    $"Invalid container id '{value}'. Allowed characters: A-Z, a-z, 0-9, '_' and '-'.",
+                    nameof(Id));
+            }
 
-        if (id != null && !ValidId.IsMatch(id))
-        {
-            throw new ArgumentException($"Invalid container id '{id}'. Allowed characters: A-Z, a-z, 0-9, '_' and '-'.",
-                nameof(id));
+            _id = value;
         }
+    }
 
-        Id = id;
-        ClassName = className;
+    public string? ClassName
+    {
+        get => _className;
+        set => _className = string.IsNullOrEmpty(value) ? null : value;
     }
 }

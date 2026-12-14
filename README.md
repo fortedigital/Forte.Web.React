@@ -92,7 +92,7 @@ When rendering an `IReactComponent`, the component carries its own `RenderingMod
 {
     Props = Model.Props,
     RenderingMode = RenderingMode.ClientAndServer,
-    ContainerOptions = new ContainerOptions(id: "my-component", className: "my-component-root"),
+    ContainerOptions = new ContainerOptions { Id = "my-component", ClassName = "my-component-root" },
 }, globalData)
 ```
 
@@ -102,7 +102,7 @@ When rendering by component name, pass `RenderToStringOptions`:
 @await Html.ReactAsync("MyComponent", props, new RenderToStringOptions
 {
     GlobalData = globalData,
-    ContainerOptions = new ContainerOptions(id: "my-component", className: "my-component-root"),
+    ContainerOptions = new ContainerOptions { Id = "my-component", ClassName = "my-component-root" },
 })
 ```
 
@@ -111,7 +111,7 @@ When streaming, set it on `RenderOptions`:
 ```
 await reactService.RenderAsync(writer, "MyComponent", props, new RenderOptions(RenderingMode.ClientAndServer)
 {
-    ContainerOptions = new ContainerOptions(id: "my-component", className: "my-component-root"),
+    ContainerOptions = new ContainerOptions { Id = "my-component", ClassName = "my-component-root" },
 });
 ```
 
