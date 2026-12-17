@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.1.0
+
+### Changes
+
+- `RenderAsync` streams by default again (`EnableStreaming` is `true`). Content inside `<Suspense>` that is still loading is written first as its fallback, then streamed in with inline scripts that swap it in on the client. Pass `enableStreaming: false` to get fully resolved HTML.
+- `RenderAsync` sets the global data on every call, to an empty object when `GlobalData` isn't set.
+- Added `useIdentifierPrefix` parameter on `UseReact`.
+- Added `RenderOptions.GlobalData` for `RenderAsync`.
+- Server-only rendering in `RenderAsync` works with React 19.
+
+### Fixes
+
+- `RenderAsync` ignored `UseIdentifierPrefix`, `EnableStreaming` and server-only rendering since 1.0.3.
+- `RenderToStringAsync` didn't apply `UseIdentifierPrefix` on the server, which could cause hydration mismatches when using React's `useId` hook.
+
 ## 2.0.0
 
 ### Breaking changes
