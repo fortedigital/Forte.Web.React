@@ -154,7 +154,7 @@ public class ReactService : IReactService
             IdentifierPrefix = _config.UseIdentifierPrefix ? component.ContainerId : null,
         };
 
-        var result = await InvokeRenderTo<HttpResponseMessage>(component, props, null, streamingOptions)
+        var result = await InvokeRenderTo<HttpResponseMessage>(component, props, options.GlobalData, streamingOptions)
             .ConfigureAwait(false);
 
         using var reader = new StreamReader(await result.Content.ReadAsStreamAsync().ConfigureAwait(false));
@@ -309,6 +309,7 @@ public class RenderOptions
     }
 
     public RenderingMode RenderingMode { get; }
+    public object? GlobalData { get; init; }
     public bool EnableStreaming { get; }
     public ContainerOptions? ContainerOptions { get; init; }
 }

@@ -66,7 +66,7 @@ public static class ReactForteExtensions
         config.NameOfGlobalDataToSave = nameOfGlobalDataToSave ?? config.NameOfGlobalDataToSave;
         config.UseCache = useCache ?? true;
         config.StrictMode = strictMode ?? false;
-        config.UseIdentifierPrefix = useIdentifierPrefix ?? false;
+        config.UseIdentifierPrefix = useIdentifierPrefix ?? config.UseIdentifierPrefix;
     }
 }
 #endif
