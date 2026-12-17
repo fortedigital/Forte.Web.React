@@ -34,11 +34,24 @@ module.exports = (
     }
 
     if (options.serverOnly) {
-      const res = ReactDOMServer.renderToStaticNodeStream(
-        React.createElement(component, props),
-      );
+      let error;
 
-      callback(null, res);
+      const { pipe } = ReactDOMServer.renderToPipeableStream(
+        React.createElement(component, props),
+        {
+          onAllReady() {
+            callbackPipe(callback, pipe, error);
+          },
+          onShellError(err) {
+            callback(err, null);
+          },
+          onError(err) {
+            error = err;
+            console.error(err);
+          },
+          identifierPrefix: options.identifierPrefix ?? undefined,
+        },
+      );
       return;
     }
 
