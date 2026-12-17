@@ -49,7 +49,8 @@ public static class ReactForteExtensions
 
     public static void UseReact(this IApplicationBuilder app, IEnumerable<string> scriptUrls, Version reactVersion,
         bool disableServerSideRendering = false, string? nameOfObjectToSaveProps = null,
-        string? nameOfGlobalDataToSave = null, bool? useCache = null, bool? strictMode = null)
+        string? nameOfGlobalDataToSave = null, bool? useCache = null, bool? strictMode = null,
+        bool? useIdentifierPrefix = null)
     {
         var config = app.ApplicationServices.GetService<ReactConfiguration>();
 
@@ -65,6 +66,7 @@ public static class ReactForteExtensions
         config.NameOfGlobalDataToSave = nameOfGlobalDataToSave ?? config.NameOfGlobalDataToSave;
         config.UseCache = useCache ?? true;
         config.StrictMode = strictMode ?? false;
+        config.UseIdentifierPrefix = useIdentifierPrefix ?? false;
     }
 }
 #endif

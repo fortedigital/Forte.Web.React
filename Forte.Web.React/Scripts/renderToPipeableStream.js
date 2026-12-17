@@ -1,5 +1,4 @@
-﻿
-const callbackPipe = (callback, pipe, error) => {
+﻿const callbackPipe = (callback, pipe, error) => {
   callback(error, null, (res) => {
     pipe(res);
     return true;
@@ -13,7 +12,9 @@ module.exports = (
   props = {},
   scriptFiles,
   nameOfObjectToSaveProps,
-  options,
+  nameOfGlobalDataToSave,
+  globalData,
+  options = {},
 ) => {
   try {
     scriptFiles.forEach((scriptFile) => {
@@ -21,22 +22,20 @@ module.exports = (
     });
 
     const ReactDOMServer = global["ReactDOMServer"];
-    const React = global["React"];     
+    const React = global["React"];
     const componentRepository = global["__react"] || {};
-    
+    global[nameOfGlobalDataToSave] = globalData || {};
+
     const path = componentName.split(".");
     let component = componentRepository[path[0]];
-    
+
     for (let segment = 1; segment < path.length; segment++) {
       component = component[path[segment]];
     }
 
     if (options.serverOnly) {
       const res = ReactDOMServer.renderToStaticNodeStream(
-        React.createElement(
-          component,
-          props
-        )
+        React.createElement(component, props),
       );
 
       callback(null, res);
@@ -45,14 +44,11 @@ module.exports = (
 
     let error;
     const bootstrapScriptContent = `(window.${nameOfObjectToSaveProps} = window.${nameOfObjectToSaveProps} || {})['${jsonContainerId}'] = ${JSON.stringify(
-      props
+      props,
     )};`;
 
     const { pipe } = ReactDOMServer.renderToPipeableStream(
-      React.createElement(
-        component,
-        props
-      ),
+      React.createElement(component, props),
       {
         bootstrapScriptContent: bootstrapScriptContent,
         onShellReady() {
@@ -71,10 +67,9 @@ module.exports = (
         onError(err) {
           error = err;
           console.error(err);
-        }, 
-        identifierPrefix: options.identifierPrefix,  
-      }
-
+        },
+        identifierPrefix: options.identifierPrefix ?? undefined,
+      },
     );
   } catch (err) {
     callback(err, null);

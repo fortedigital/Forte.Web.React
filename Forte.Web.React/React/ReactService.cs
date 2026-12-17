@@ -148,7 +148,7 @@ public class ReactService : IReactService
             IdentifierPrefix = _config.UseIdentifierPrefix ? component.ContainerId : null,
         };
 
-        var result = await InvokeRenderTo<HttpResponseMessage>(component, props, streamingOptions)
+        var result = await InvokeRenderTo<HttpResponseMessage>(component, props, null, streamingOptions)
             .ConfigureAwait(false);
 
         using var reader = new StreamReader(await result.Content.ReadAsStreamAsync().ConfigureAwait(false));
