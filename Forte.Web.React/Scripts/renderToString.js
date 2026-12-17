@@ -6,7 +6,8 @@
     scriptFiles,
     nameOfObjectToSaveProps,
     nameOfGlobalDataToSave,
-    globalData = {}
+    globalData = {},
+    options = {}
 ) => {
     scriptFiles.forEach((scriptFile) => {
         require(scriptFile);
@@ -26,7 +27,9 @@
 
     const element = React.createElement(component, props);
 
-    const componentHtml = `${ReactDOMServer.renderToString(element)}`;
+    const componentHtml = `${ReactDOMServer.renderToString(element, {
+        identifierPrefix: options.identifierPrefix ?? undefined,
+    })}`;
     const bootstrapScriptContent = `(window.${nameOfObjectToSaveProps} = window.${nameOfObjectToSaveProps} || {})['${jsonContainerId}'] = ${JSON.stringify(
         props
     )};`;

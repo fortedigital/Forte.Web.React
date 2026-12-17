@@ -121,7 +121,13 @@ public class ReactService : IReactService
             return WrapRenderedStringComponent(string.Empty, component);
         }
 
-        var result = await InvokeRenderTo<string>(component, props, options.GlobalData).ConfigureAwait(false);
+        var renderOptions = new
+        {
+            IdentifierPrefix = _config.UseIdentifierPrefix ? component.ContainerId : null,
+        };
+
+        var result = await InvokeRenderTo<string>(component, props, options.GlobalData, renderOptions)
+            .ConfigureAwait(false);
 
         return WrapRenderedStringComponent(result, component);
     }

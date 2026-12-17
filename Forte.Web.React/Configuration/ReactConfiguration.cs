@@ -49,7 +49,7 @@ public class ReactConfiguration
     /// Ensures a unique identifier prefix for components on both client and server.
     /// It avoids conflicts when using multiple roots on the same page and enables the use of the `useId` hook without conflicts if set to `true`.
     /// Default value is "false".
-    /// <remarks>IdentifierPrefix requires React in version 18 or higher and is not supported by <see cref="IReactService.RenderToStringAsync"/> method.</remarks>
+    /// <remarks>IdentifierPrefix requires React in version 18 or higher.</remarks>
     /// </summary>
     public bool UseIdentifierPrefix { get; set; } = false;
 }
