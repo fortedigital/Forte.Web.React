@@ -13,6 +13,7 @@ Versions 1.0.3 to 2.0.0 ignored several options in `RenderAsync`. This release m
 - With React 18 and later, server-only rendering in `RenderAsync` uses `renderToPipeableStream` instead of `renderToStaticNodeStream`, which React 19 removed:
   - It always waits for all content, including `<Suspense>` boundaries, before writing the response.
   - The HTML now contains React's comment markers, such as `<!-- -->` between adjacent text nodes and `<!--$-->` / `<!--/$-->` around `<Suspense>` boundaries. Update any code or snapshot tests that compare server-only HTML.
+  - If a component inside a `<Suspense>` boundary throws, the output keeps the boundary's fallback, because nothing hydrates on the client. The error is logged to the Node console.
 - With React 16 and 17, server-only rendering in `RenderAsync` still uses `renderToStaticNodeStream`, and its output doesn't change.
 
 ### Changes
