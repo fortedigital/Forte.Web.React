@@ -24,7 +24,6 @@ module.exports = (
     const ReactDOMServer = global["ReactDOMServer"];
     const React = global["React"];
     const componentRepository = global["__react"] || {};
-    global[nameOfGlobalDataToSave] = globalData || {};
 
     const path = componentName.split(".");
     let component = componentRepository[path[0]];

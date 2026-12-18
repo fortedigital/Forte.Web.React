@@ -28,7 +28,7 @@ public class ReactConfiguration
 
     /// <summary>
     /// Name of the object used to save global data object. Default value is "__globalData".
-    /// <remarks>NameOfGlobalDataToSave is supported by <see cref="IReactService.RenderToStringAsync"/> and <see cref="IReactService.RenderAsync"/> methods.</remarks>
+    /// <remarks>NameOfGlobalDataToSave is supported by <see cref="IReactService.RenderToStringAsync"/> method.</remarks>
     /// </summary>
     public string NameOfGlobalDataToSave { get; set; } = "__globalData";
 

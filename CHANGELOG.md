@@ -8,7 +8,7 @@ Versions 1.0.3 to 2.0.0 ignored several options in `RenderAsync`. This release m
 
 - `RenderAsync` streams by default again (`EnableStreaming` is `true`). Content inside `<Suspense>` that is still loading is written first as its fallback, then streamed in with inline scripts that swap it in on the client. Pass `enableStreaming: false` to keep getting fully resolved HTML.
 - With `UseIdentifierPrefix` enabled, `useId` values now include the prefix in `RenderAsync` and in server-rendered `RenderToStringAsync` output.
-- `RenderAsync` and `RenderToStringAsync` set the global data on every call, to an empty object when `GlobalData` isn't set.
+- `RenderToStringAsync` sets the global data to an empty object instead of `null` when `GlobalData` isn't set.
 - Server-only rendering in `RenderAsync` uses `renderToPipeableStream` instead of `renderToStaticNodeStream`, which React 19 removed:
   - It always waits for all content, including `<Suspense>` boundaries, before writing the response. `EnableStreaming` is ignored for server-only rendering.
   - The HTML now contains React's comment markers, such as `<!-- -->` between adjacent text nodes and `<!--$-->` / `<!--/$-->` around `<Suspense>` boundaries. Update any code or snapshot tests that compare server-only HTML.
@@ -16,7 +16,6 @@ Versions 1.0.3 to 2.0.0 ignored several options in `RenderAsync`. This release m
 ### Changes
 
 - Added `useIdentifierPrefix` parameter on `UseReact`.
-- Added `RenderOptions.GlobalData` for `RenderAsync`.
 - Server-only rendering in `RenderAsync` works with React 19.
 
 ### Fixes
