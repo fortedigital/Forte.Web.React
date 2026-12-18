@@ -20,6 +20,7 @@ Versions 1.0.3 to 2.0.0 ignored several options in `RenderAsync`. This release m
 
 ### Fixes
 
+- `RenderAsync` no longer fails when a component inside a `<Suspense>` boundary throws. React renders the boundary's fallback instead, and the error is logged to the Node console. Errors outside any boundary still fail the call.
 - `RenderAsync` ignored `UseIdentifierPrefix`, `EnableStreaming` and server-only rendering since 1.0.3.
 - `RenderToStringAsync` didn't apply `UseIdentifierPrefix` on the server, which could cause hydration mismatches when using React's `useId` hook.
 

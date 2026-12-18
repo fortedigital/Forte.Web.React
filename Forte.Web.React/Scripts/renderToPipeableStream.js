@@ -33,19 +33,21 @@ module.exports = (
     }
 
     if (options.serverOnly) {
-      let error;
+      let shellFailed = false;
 
       const { pipe } = ReactDOMServer.renderToPipeableStream(
         React.createElement(component, props),
         {
           onAllReady() {
-            callbackPipe(callback, pipe, error);
+            if (shellFailed) return;
+            // Errors inside <Suspense> are recoverable: React rendered the fallback.
+            callbackPipe(callback, pipe, null);
           },
           onShellError(err) {
+            shellFailed = true;
             callback(err, null);
           },
           onError(err) {
-            error = err;
             console.error(err);
           },
           identifierPrefix: options.identifierPrefix ?? undefined,
@@ -54,7 +56,7 @@ module.exports = (
       return;
     }
 
-    let error;
+    let shellFailed = false;
     const bootstrapScriptContent = `(window.${nameOfObjectToSaveProps} = window.${nameOfObjectToSaveProps} || {})['${jsonContainerId}'] = ${JSON.stringify(
       props,
     )};`;
@@ -65,19 +67,19 @@ module.exports = (
         bootstrapScriptContent: bootstrapScriptContent,
         onShellReady() {
           if (options.enableStreaming) {
-            callbackPipe(callback, pipe, error);
+            callbackPipe(callback, pipe, null);
           }
         },
-        onShellError(error) {
-          callback(error, null);
+        onShellError(err) {
+          shellFailed = true;
+          callback(err, null);
         },
         onAllReady() {
-          if (!options.enableStreaming) {
-            callbackPipe(callback, pipe, error);
-          }
+          if (shellFailed || options.enableStreaming) return;
+          // Errors inside <Suspense> are recoverable: React rendered the fallback.
+          callbackPipe(callback, pipe, null);
         },
         onError(err) {
-          error = err;
           console.error(err);
         },
         identifierPrefix: options.identifierPrefix ?? undefined,
