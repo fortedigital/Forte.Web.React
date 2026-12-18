@@ -6,7 +6,7 @@
     scriptFiles,
     nameOfObjectToSaveProps,
     nameOfGlobalDataToSave,
-    globalData = {},
+    globalData,
     options = {}
 ) => {
     scriptFiles.forEach((scriptFile) => {
@@ -16,7 +16,7 @@
     const ReactDOMServer = global["ReactDOMServer"];
     const React = global["React"];
     const componentRepository = global["__react"] || {};
-    global[nameOfGlobalDataToSave] = globalData;
+    global[nameOfGlobalDataToSave] = globalData || {};
 
     const path = componentName.split(".");
     let component = componentRepository[path[0]];
