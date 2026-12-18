@@ -121,12 +121,12 @@ public class ReactService : IReactService
             return WrapRenderedStringComponent(string.Empty, component);
         }
 
-        var renderOptions = new
+        var nodeOptions = new
         {
-            IdentifierPrefix = _config.UseIdentifierPrefix ? component.ContainerId : null,
+            IdentifierPrefix = IdentifierPrefixFor(component),
         };
 
-        var result = await InvokeRenderTo<string>(component, props, options.GlobalData, renderOptions)
+        var result = await InvokeRenderTo<string>(component, props, options.GlobalData, nodeOptions)
             .ConfigureAwait(false);
 
         return WrapRenderedStringComponent(result, component);
@@ -151,7 +151,7 @@ public class ReactService : IReactService
         {
             options.EnableStreaming,
             ServerOnly = component.RenderingMode == RenderingMode.Server,
-            IdentifierPrefix = _config.UseIdentifierPrefix ? component.ContainerId : null,
+            IdentifierPrefix = IdentifierPrefixFor(component),
         };
 
         var result = await InvokeRenderTo<HttpResponseMessage>(component, props, options.GlobalData, streamingOptions)
@@ -267,8 +267,11 @@ public class ReactService : IReactService
             : $"ReactDOMClient.hydrateRoot({elementById}, {element}{options});";
     }
 
-    private string GetIdentifierPrefix(Component component) => _config.UseIdentifierPrefix
-        ? $", {{ identifierPrefix: '{component.ContainerId}' }}"
+    private string? IdentifierPrefixFor(Component component) =>
+        _config.UseIdentifierPrefix ? component.ContainerId : null;
+
+    private string GetIdentifierPrefix(Component component) => IdentifierPrefixFor(component) is { } prefix
+        ? $", {{ identifierPrefix: '{prefix}' }}"
         : string.Empty;
     
     private void Register(Component component)
