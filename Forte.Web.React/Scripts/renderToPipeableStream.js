@@ -33,6 +33,16 @@ module.exports = (
     }
 
     if (options.serverOnly) {
+      // React < 18 has no renderToPipeableStream
+      if (typeof ReactDOMServer.renderToPipeableStream !== "function") {
+        const res = ReactDOMServer.renderToStaticNodeStream(
+          React.createElement(component, props),
+        );
+
+        callback(null, res);
+        return;
+      }
+
       let shellFailed = false;
 
       const { pipe } = ReactDOMServer.renderToPipeableStream(
